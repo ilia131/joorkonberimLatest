@@ -21,7 +21,7 @@ function errorMessages(value: unknown): string[] {
 }
 
 export class APIError extends Error {
-  constructor(message: string, public status: number) { super(message); }
+  constructor(message: string, public status: number, public details?: unknown) { super(message); }
 }
 
 export async function api<T = Record<string, unknown>>(path: string, data?: unknown, method?: string): Promise<T> {
@@ -47,6 +47,6 @@ export async function api<T = Record<string, unknown>>(path: string, data?: unkn
   }
   if (result.status === 204) return undefined as T;
   const body: unknown = await result.json().catch(() => null);
-  if (!result.ok) throw new APIError(errorMessages(body).join("؛ ") || "ثبت درخواست انجام نشد.", result.status);
+  if (!result.ok) throw new APIError(errorMessages(body).join("؛ ") || "ثبت درخواست انجام نشد.", result.status, body);
   return body as T;
 }

@@ -1,10 +1,10 @@
 from datetime import timedelta
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.audit.models import AuditLog
 from apps.discounts.services import apply_discount
@@ -47,19 +47,34 @@ def lock_reservation(queryset, pk):
     return tour, reservation
 
 @transaction.atomic
-def reserve(user, slug, passengers, contact_phone, description="", discount_code=""):
-    tour = get_object_or_404(Tour.objects.select_for_update(), slug=slug, is_published=True)
+def reserve(user, slug, passengers, contact_phone, description="", discount_code="", request_id=None):
+    tour = Tour.objects.select_for_update().filter(slug=slug).first()
+    if tour is None:
+        raise NotFound("این تور برای رزرو در دسترس نیست.")
+    code = f"JT-{(uuid5(NAMESPACE_URL, f'joorkon:{user.pk}:{tour.pk}:{request_id}') if request_id else uuid4()).hex.upper()}"
+    if request_id:
+        existing = Reservation.objects.filter(reservation_code=code, user=user).first()
+        if existing:
+            return existing
+    if not tour.is_published:
+        raise NotFound("این تور برای رزرو در دسترس نیست.")
+    if tour.start_date < timezone.localdate():
+        raise ValidationError({"tour": "این تور برای رزرو در دسترس نیست."})
     expire_locked(tour)
     count = len(passengers)
-    if tour.start_date < timezone.localdate() or not 0 < count <= tour.available_capacity:
-        raise ValidationError("ظرفیت یا تاریخ سفر معتبر نیست.")
+    if not 0 < count <= 100:
+        raise ValidationError({"passengers": "در هر رزرو می‌توانید حداکثر ۱۰۰ مسافر ثبت کنید."})
+    if not tour.available_capacity:
+        raise ValidationError({"passengers": "ظرفیت این تور تکمیل شده است."})
+    if count > tour.available_capacity:
+        raise ValidationError({"passengers": "ظرفیت باقی‌مانده برای تعداد مسافران کافی نیست."})
     subtotal = count * tour.price
     discount, discount_amount = apply_discount(discount_code, user, subtotal) if discount_code else (None, 0)
     reservation = Reservation.objects.create(
         user=user, tour=tour, passenger_count=count, subtotal=subtotal,
         discount=discount, discount_code=discount.code if discount else "", discount_amount=discount_amount,
         total_price=subtotal - discount_amount,
-        contact_phone=contact_phone, description=description, reservation_code=f"JT-{uuid4().hex.upper()}",
+        contact_phone=contact_phone, description=description, reservation_code=code,
         expires_at=timezone.now() + timedelta(minutes=30),
     )
     ReservationPassenger.objects.bulk_create(

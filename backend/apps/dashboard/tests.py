@@ -285,3 +285,38 @@ class BannerTests(APITestCase):
         self.assertEqual(result.status_code, 200, result.data)
         self.assertEqual([entry["title"] for entry in result.data], ["First", "Second"])
         self.assertEqual(result.data[0]["image"], "/media/banners/first.png")
+
+
+class ReservationErrorTests(APITestCase):
+    def test_validation_auth_capacity_and_idempotency(self):
+        from uuid import uuid4
+
+        from rest_framework_simplejwt.tokens import AccessToken
+
+        trip = tour()
+        user = CustomUser.objects.create_user("09120000011", PASSWORD)
+        endpoint = "/api/v1/reservations/"
+        data = {"tour": trip.slug, "contact_phone": user.phone_number, "passengers": [PASSENGER]}
+        self.assertEqual(self.client.post(endpoint, data, format="json").status_code, 401)
+        csrf_client = APIClient(enforce_csrf_checks=True)
+        csrf_client.cookies["jb_access"] = str(AccessToken.for_user(user))
+        self.assertEqual(csrf_client.post(endpoint, data, format="json").status_code, 403)
+        self.client.force_authenticate(user)
+        self.assertEqual(self.client.post(endpoint, {}, format="json").status_code, 400)
+        for birth_date in ("2050-01-01", "invalid"):
+            invalid = {**data, "passengers": [{**PASSENGER, "birth_date": birth_date}]}
+            response = self.client.post(endpoint, invalid, format="json")
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("birth_date", response.data["passengers"][0])
+        self.assertIn("contact_phone", self.client.post(endpoint, {**data, "contact_phone": "x"}, format="json").data)
+        self.assertIn("دسترس نیست", str(self.client.post(endpoint, {**data, "tour": "missing"}, format="json").data))
+        many = [dict(PASSENGER, national_id=f"{i:010}") for i in range(101)]
+        self.assertEqual(self.client.post(endpoint, {**data, "passengers": many}, format="json").status_code, 400)
+        request = {**data, "request_id": str(uuid4())}
+        created = self.client.post(endpoint, request, format="json")
+        retried = self.client.post(endpoint, request, format="json")
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertEqual(retried.data["id"], created.data["id"])
+        self.assertEqual(created.data["reservation_status"], "PENDING_PAYMENT")
+        self.assertEqual(Reservation.objects.filter(tour=trip).count(), 1)
+        self.assertIn("ظرفیت این تور تکمیل شده است", str(self.client.post(endpoint, data, format="json").data))

@@ -33,6 +33,7 @@ class ReservationSerializer(serializers.ModelSerializer):
                   "created_at", "updated_at", "passengers", "payment_id")
 
 class ReserveSerializer(serializers.Serializer):
+    request_id = serializers.UUIDField(required=False)
     tour = serializers.SlugField(allow_unicode=True)
     contact_phone = serializers.CharField(max_length=25, validators=[phone_field])
     description = serializers.CharField(required=False, allow_blank=True, max_length=2000)
@@ -59,7 +60,7 @@ class Reservations(generics.ListCreateAPIView):
         serializer = ReserveSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        result = reserve(request.user, data["tour"], data["passengers"], data["contact_phone"], data.get("description", ""), data.get("discount_code", ""))
+        result = reserve(request.user, data["tour"], data["passengers"], data["contact_phone"], data.get("description", ""), data.get("discount_code", ""), data.get("request_id"))
         return Response(ReservationSerializer(result).data, status=status.HTTP_201_CREATED)
 
 class ReservationDetail(generics.RetrieveAPIView):

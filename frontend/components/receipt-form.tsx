@@ -21,6 +21,7 @@ export const reservationLabels: Record<string, string> = {
 
 export function ReceiptForm({reservation, bank, onSent}: {reservation: Reservation; bank?: Bank; onSent?: () => void}) {
   const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function send(event: React.FormEvent<HTMLFormElement>) {
@@ -44,13 +45,25 @@ export function ReceiptForm({reservation, bank, onSent}: {reservation: Reservati
   </form>;
   if (!bank) return null;
   return <div>
+    <p>{reservation.tour_title}</p>
     {reservation.discount_code && <p>مبلغ اصلی {money(reservation.subtotal ?? reservation.total_price)} تومان · تخفیف {money(reservation.discount_amount)} تومان</p>}
     <p>مبلغ قابل پرداخت {money(reservation.total_price)} تومان</p>
     <p>کد رزرو <bdi>{reservation.reservation_code}</bdi></p>
     <p>{bank.bank_name} · {bank.account_holder}</p>
     <p><bdi>{bank.card_number}</bdi>{" "}
-      <button className="button" type="button" onClick={() => navigator.clipboard.writeText(bank.card_number).catch(() => setError("کپی شماره کارت انجام نشد."))}>کپی شماره کارت</button>
+      <button className="button" type="button" onClick={async () => {
+        setError("");
+        try {
+          await navigator.clipboard.writeText(bank.card_number);
+          setCopied(true);
+        } catch {
+          setCopied(false);
+          setError("کپی شماره کارت انجام نشد. لطفاً شماره را دستی کپی کنید.");
+        }
+      }}>کپی شماره کارت</button>
     </p>
+    {copied && <p role="status">شماره کارت کپی شد.</p>}
+    <p>کاربر گرامی، لطفاً مبلغ تور را به شماره کارت بالا واریز فرمایید. پس از انجام پرداخت و تأیید آن، رزرو تور شما نهایی خواهد شد. از اعتماد و همراهی شما سپاسگزاریم.</p>
     {bank.description && <p>{bank.description}</p>}
     <form onSubmit={send}>
       <div className="field"><label>رسید پرداخت<input name="receipt_image" type="file" accept=".jpg,.jpeg,.png,.pdf" required /></label></div>
