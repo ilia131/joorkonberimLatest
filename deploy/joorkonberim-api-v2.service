@@ -1,0 +1,23 @@
+[Unit]
+Description=Joorkon Berim FastAPI
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/joorkonberim-v2/current
+EnvironmentFile=/etc/joorkonberim-v2.env
+Environment=PYTHONPATH=/opt/joorkonberim-v2/current/vendor
+ExecStart=/usr/bin/python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 8100 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+StateDirectory=joorkonberim-v2
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/joorkonberim-v2
+
+[Install]
+WantedBy=multi-user.target

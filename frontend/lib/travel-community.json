@@ -1,0 +1,12 @@
+{
+  "demo": true,
+  "travelerCount": null,
+  "rating": null,
+  "reviewCount": null,
+  "portraits": [
+    "/images/travelers/sara.webp",
+    "/images/travelers/ali.webp",
+    "/images/travelers/mina.webp",
+    "/images/travelers/reza.webp"
+  ]
+}

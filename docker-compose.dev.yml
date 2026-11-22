@@ -1,0 +1,25 @@
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+  backend:
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only-change-before-deployment}
+      PUBLISH_SAMPLE_TOURS: "1"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    command: ["bash", "/app/run.sh", "python", "manage.py", "runserver", "0.0.0.0:8000"]
+    volumes:
+      - ./backend/apps:/app/apps
+      - ./backend/config:/app/config
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+  frontend:
+    environment:
+      CATALOG_PROXY_HTTPS: "0"
+    build:
+      target: development
+    volumes:
+      - ./frontend/app:/app/frontend/app
+      - ./frontend/components:/app/frontend/components
+      - ./frontend/lib:/app/frontend/lib

@@ -1,0 +1,66 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { APIError, api } from "@/lib/api";
+import { en, fa, money, type Tour } from "@/lib/data";
+import { ReceiptForm, type Reservation, type Bank } from "./receipt-form";
+
+export function BookingForm({ tour }: { tour: Tour }) {
+  const [me, setMe] = useState<{phone_number: string} | null>();
+  const [count, setCount] = useState(1);
+  const [reservation, setReservation] = useState<Reservation>();
+  const [bank, setBank] = useState<Bank>();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { api<{phone_number: string}>("/v1/auth/me/").then(setMe).catch((err: APIError) => {
+    if (err.status === 401) setMe(null);
+    else setError(err.message);
+  }); }, []);
+  async function reserve(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const passengers = Array.from({ length: count }, (_, i) => ({
+      first_name: data.get(`first_name-${i}`), last_name: data.get(`last_name-${i}`),
+      national_id: en(String(data.get(`national_id-${i}`))), birth_date: data.get(`birth_date-${i}`),
+      passenger_type: data.get(`passenger_type-${i}`),
+    }));
+    setBusy(true);
+    setError("");
+    try {
+      const booking = await api<Reservation>("/v1/reservations/", {
+        tour: tour.id, contact_phone: data.get("phone"), passengers, discount_code: data.get("discount_code"),
+      });
+      setReservation(booking);
+      if (booking.total_price) setBank(await api<Bank>("/v1/payments/bank-info/"));
+    } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+  }
+  return <aside className="booking-panel" id="booking">
+    <h2>ثبت مشخصات و پرداخت سفر</h2>
+    {error && <p role="alert">{error}</p>}
+    {saved ? <p role="status">{reservation?.total_price ? "رسید شما برای بررسی ارسال شد." : "درخواست شما برای بررسی ارسال شد."} <Link href="/account">مشاهده وضعیت رزرو</Link></p>
+      : reservation ? (bank || !reservation.total_price ? <ReceiptForm reservation={reservation} bank={bank} onSent={() => setSaved(true)} /> : <Link href="/account">پیگیری رزرو در حساب کاربری</Link>)
+      : !tour.capacity ? <p>ظرفیت سفر تکمیل شده است.</p>
+      : me === undefined ? <p>در حال بررسی حساب…</p>
+      : !me ? <Link className="button" href={`/account?next=/tours/${tour.id}%23booking`}>ورود یا ثبت‌نام برای رزرو</Link>
+      : <form onSubmit={reserve}>
+        <div className="field"><label>شماره موبایل تماس<input name="phone" type="tel" defaultValue={me.phone_number} required /></label></div>
+        <div className="field"><label>تعداد مسافران<select value={count} onChange={(event) => setCount(Number(event.target.value))}>
+          {Array.from({ length: Math.min(100, tour.capacity) }, (_, i) => <option key={i} value={i + 1}>{fa(i + 1)} نفر — {money(tour.price * (i + 1))} تومان</option>)}
+        </select></label></div>
+        {Array.from({ length: count }, (_, i) => <fieldset key={i}>
+          <legend>مسافر {fa(i + 1)}</legend>
+          <div className="field"><label>نام<input name={`first_name-${i}`} maxLength={150} required /></label></div>
+          <div className="field"><label>نام خانوادگی<input name={`last_name-${i}`} maxLength={150} required /></label></div>
+          <div className="field"><label>کد ملی<input name={`national_id-${i}`} inputMode="numeric" minLength={10} maxLength={10} required /></label></div>
+          <div className="field"><label>تاریخ تولد میلادی<input name={`birth_date-${i}`} type="date" required /></label></div>
+          <div className="field"><label>نوع مسافر<select name={`passenger_type-${i}`}>
+            <option value="adult">بزرگسال</option><option value="child">کودک</option><option value="infant">نوزاد</option>
+          </select></label></div>
+        </fieldset>)}
+        <div className="field"><label>کد تخفیف (اختیاری)<input name="discount_code" maxLength={32} /></label></div>
+        <label className="form-consent"><input type="checkbox" required />با ثبت مشخصات برای هماهنگی سفر و شرایط حریم خصوصی موافقم.</label>
+        <button className="button" disabled={busy}>{busy ? "در حال ثبت…" : "تأیید و ادامه به پرداخت"}</button>
+      </form>}
+  </aside>;
+}

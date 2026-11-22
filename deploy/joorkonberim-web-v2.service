@@ -1,0 +1,25 @@
+[Unit]
+Description=Joorkon Berim Next.js
+After=network.target joorkonberim-api-v2.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/joorkonberim-v2/current/frontend
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3100
+ExecStart=/usr/local/bin/node server.js
+Restart=on-failure
+RestartSec=3
+CacheDirectory=joorkonberim-web-v2
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/cache/joorkonberim-web-v2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,1 @@
+export function JourneySteps({current=0}:{current?:number}){return <ol className="journey-steps" aria-label="مراحل ثبت درخواست سفر">{["حساب کاربری","مشخصات سفر","روش پرداخت","بررسی و ثبت"].map((s,i)=><li key={s} aria-current={current===i?"step":undefined}>{i+1}. {s}</li>)}</ol>}

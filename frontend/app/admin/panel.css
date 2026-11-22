@@ -1,0 +1,24 @@
+.staff-panel { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr); gap: 1.4rem; padding-block: 2rem; }
+.staff-nav { display: flex; flex-direction: column; gap: .35rem; align-self: start; padding: .75rem; border: 1px solid #d3e0db; border-radius: 14px; }
+.staff-nav button, .staff-nav a { text-align: start; padding: .6rem .75rem; border: 0; border-radius: 8px; background: transparent; color: inherit; }
+.staff-nav .selected { background: #e1f0e8; color: #154335; font-weight: 700; }
+.staff-header { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.staff-stats, .staff-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .8rem; margin-block: 1rem; }
+.staff-stats article, .staff-charts article { background: #fff; border: 1px solid #d3e0db; border-radius: 12px; padding: 1rem; }
+.staff-stats p { margin: 0 0 .5rem; }
+.staff-stats strong { font-size: 1.35rem; }
+.staff-charts meter { max-width: 50%; }
+.staff-filters, .staff-fields { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; margin-block: 1rem; }
+.staff-fields label, .staff-filters label, .staff-dialog form label { display: grid; gap: .2rem; }
+.staff-fields input:not([type="checkbox"]), .staff-fields select, .staff-fields textarea, .staff-filters input, .staff-filters select { background: #fff; color: inherit; width: 100%; padding: .45rem; min-height: 2.2rem; border: 1px solid #b2c4bc; border-radius: 8px; }
+.staff-table { overflow: auto; margin-block: 1rem; }
+.staff-table table { width: 100%; border-collapse: collapse; text-align: start; background: #fff; }
+.staff-table th, .staff-table td { padding: .65rem; border-bottom: 1px solid #e0e8e4; text-align: start; }
+.staff-table th { background: #edf5f1; white-space: nowrap; }
+.staff-badge { background: #e1f0e8; border-radius: 20px; padding: .2rem .5rem; white-space: nowrap; }
+.staff-overlay { position: fixed; inset: 0; background: #152b24aa; display: grid; place-items: center; z-index: 100; padding: 1rem; }
+.staff-dialog { width: min(800px, 100%); max-height: 88vh; overflow: auto; background: #fff; padding: 1.2rem; border-radius: 14px; }
+.staff-dialog dl { display: flex; flex-wrap: wrap; gap: 1rem; }
+.staff-dialog dt { font-weight: 700; }
+.staff-dialog dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 730px) { .staff-panel { grid-template-columns: minmax(0, 1fr); } .staff-nav { display: flex; flex-direction: row; overflow: auto; } .staff-nav > * { flex-shrink: 0; } }

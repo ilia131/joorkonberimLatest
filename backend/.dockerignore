@@ -1,0 +1,17 @@
+**/node_modules
+**/.next*
+**/__pycache__
+**/*.sqlite3
+**/.env
+**/media
+**/private-media
+**/staticfiles
+.git
+**/.env.*
+**/*.sqlite
+**/*.db
+**/*.dump
+**/migration-data
+**/backups
+**/*.pem
+**/*.key

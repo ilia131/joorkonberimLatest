@@ -1,0 +1,18 @@
+{% extends "admin/change_form.html" %}
+{% block content %}
+  {{ block.super }}
+  {% if original and can_review_receipt and original.payment_status == 'PENDING' %}
+    <form method="post" action="{% url 'admin:payment-decision' original.pk %}">
+      {% csrf_token %}
+      <fieldset class="module aligned">
+        <h2>بررسی رسید</h2>
+        <div class="form-row"><label for="note">توضیح برای مسافر (برای رد الزامی)</label><textarea id="note" name="note" maxlength="3000"></textarea></div>
+        <div class="form-row"><label for="internal-note">یادداشت داخلی</label><textarea id="internal-note" name="internal_note" maxlength="3000"></textarea></div>
+      </fieldset>
+      <div class="submit-row">
+        <button name="decision" value="approve" type="submit">تأیید پرداخت</button>
+        <button name="decision" value="reject" type="submit">رد پرداخت</button>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}
