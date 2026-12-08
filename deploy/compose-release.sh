@@ -90,7 +90,7 @@ EOF
         "${compose[@]}" -f docker-compose.yml -f "$backup/override.yml" config --quiet
         refresh() {
             "${compose[@]}" up -d --no-build --no-deps --wait --wait-timeout 100 backend frontend
-            "${compose[@]}" exec -T proxy nginx -s reload
+            "${compose[@]}" restart proxy
         }
         rollback() {
             local status=$?
@@ -106,9 +106,10 @@ EOF
         trap rollback EXIT
         refresh
         sleep 2
-        curl -fsS --max-time 12 -H 'X-Forwarded-Proto: https' http://127.0.0.1:3200/api/health | grep -q '"ok"'
-        verify_pages http://127.0.0.1:3200
-        curl -fsS --max-time 12 -H 'X-Forwarded-Proto: https' http://127.0.0.1:3200/api/articles > "$scratch/articles.json"
+        curl() { command curl --resolve joorkonberim.ir:443:127.0.0.1 "$@"; }
+        curl -fsS --retry 3 --retry-delay 2 --max-time 12 https://joorkonberim.ir/api/health | grep -q '"ok"'
+        verify_pages https://joorkonberim.ir
+        curl -fsS --max-time 12 https://joorkonberim.ir/api/articles > "$scratch/articles.json"
         grep -qF 'rudkhan-castle-day-trip' "$scratch/articles.json"
         "${compose[@]}" ps
         trap - EXIT
