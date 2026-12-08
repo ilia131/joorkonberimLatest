@@ -52,6 +52,7 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         API_INTERNAL_URL: ${API_INTERNAL_URL:-http://backend:8000}
+        NEXT_PUBLIC_SITE_INDEXING: ${NEXT_PUBLIC_SITE_INDEXING:-0}
       target: production
     depends_on:
       backend:
