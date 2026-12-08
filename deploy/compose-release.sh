@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+mode=${1:?Choose build, check or apply}
+source_dir=${2:?Provide the checked-out release path}
+live_dir=${3:-}
+revision=$(git -C "$source_dir" rev-parse HEAD)
+test "$revision" = 3a7e92f71b455400310ed77c08488e7fcacd21cb
+test -z "$(git -C "$source_dir" status --porcelain)"
+tag=${revision:0:7}
+scratch=/var/tmp/joorkon-release-$tag
+frontend=joorkonberim-frontend:$tag
+backend=joorkonberim-backend:$tag
+project=joorkonberim-next
+candidate=joorkon-candidate-$tag
+compose=(docker compose -p "$project")
+paths=(/journal/rudkhan-castle-day-trip /journal/oudlajan-walking-guide /journal/choosing-a-day-tour)
+
+verify_pages() {
+    local base=$1 path
+    curl -fsS --max-time 12 "$base/robots.txt" | grep -F 'Sitemap: https://joorkonberim.ir/sitemap.xml'
+    curl -fsS --max-time 12 "$base/sitemap.xml" > "$scratch/sitemap.xml"
+    curl -fsS --max-time 12 "$base/" > "$scratch/home.html"
+    grep -qF 'name="robots" content="index, follow"' "$scratch/home.html"
+    for path in "${paths[@]}"; do
+        grep -qF "https://joorkonberim.ir$path" "$scratch/sitemap.xml"
+        curl -fsS --max-time 12 "$base$path" > /dev/null
+    done
+}
+
+case "$mode" in
+    build)
+        mkdir -p "$scratch"
+        test ! -e "$scratch/release"
+        docker run --rm --name joorkon-builder-"$tag" --memory 400m --memory-swap 1400m --cpus 0.8 \
+            -v "$source_dir:/source:ro" -v "$scratch:/out" -w /build/frontend \
+            -e NODE_OPTIONS=--max-old-space-size=768 -e API_INTERNAL_URL=http://backend:8000 \
+            -e NEXT_TELEMETRY_DISABLED=1 -e NEXT_PUBLIC_SITE_INDEXING=1 -e DEPLOY_STANDALONE=1 \
+            node:24-alpine sh -ec '
+              mkdir -p /build/backend
+              cp -a /source/frontend/. .
+              cp /source/backend/catalog.json /build/backend/
+              npm ci --no-audit --no-fund
+              npm run build
+              cp -a .next-deploy/standalone /out/release
+              mkdir -p /out/release/frontend/.next-deploy
+              cp -a .next-deploy/static /out/release/frontend/.next-deploy/
+              cp -a public /out/release/frontend/
+            '
+        docker build --label "org.opencontainers.image.revision=$revision" -t "$frontend" -f - "$scratch" <<'EOF'
+FROM node:24-alpine
+COPY --chown=node:node release /release
+WORKDIR /app/frontend
+ENV API_INTERNAL_URL=http://backend:8000 NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
+USER node
+EXPOSE 3000
+CMD ["node", "/release/frontend/server.js"]
+EOF
+        test "$(docker exec "$project-backend-1" sha256sum /app/catalog.json | cut -d ' ' -f1)" = 8ac015e8ac29c48b02904026f341e01c0e48ec46602203de6ada21f8a1e446c2
+        old_backend=$(docker inspect "$project-backend-1" --format '{{.Config.Image}}')
+        printf 'FROM %s\nCOPY --chown=django:django catalog.json /app/catalog.json\n' "$old_backend" |
+            docker build --label "org.opencontainers.image.revision=$revision" -t "$backend" -f - "$source_dir/backend"
+        echo RELEASE-IMAGES-READY
+        ;;
+    check)
+        docker run --rm -d --name "$candidate" --network "${project}_default" \
+            -e CATALOG_PROXY_HTTPS=1 -p 127.0.0.1:3211:3000 "$frontend" >/dev/null
+        trap 'docker stop "$candidate" >/dev/null' EXIT
+        for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:3211/robots.txt > /dev/null 2>&1; then break; fi
+            sleep 1
+        done
+        verify_pages http://127.0.0.1:3211
+        touch "$scratch/candidate-passed"
+        echo CANDIDATE-PASSED
+        ;;
+    apply)
+        test -f "$scratch/candidate-passed"
+        cd "${live_dir:?Provide the existing Compose directory}"
+        test ! -e docker-compose.override.yml
+        docker image inspect "$frontend" "$backend" >/dev/null
+        backup=$(mktemp -d "$scratch/backup.XXXXXXXX")
+        "${compose[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$backup/database.dump"
+        test -s "$backup/database.dump"
+        "${compose[@]}" exec -T db pg_restore --list < "$backup/database.dump" > "$backup/database.list"
+        "${compose[@]}" exec -T backend tar -C /app -czf - media private-media > "$backup/media.tar.gz"
+        tar -tzf "$backup/media.tar.gz" > "$backup/media.list"
+        printf 'services:\n  frontend:\n    image: %s\n  backend:\n    image: %s\n' "$frontend" "$backend" > "$backup/override.yml"
+        "${compose[@]}" -f docker-compose.yml -f "$backup/override.yml" config --quiet
+        refresh() {
+            "${compose[@]}" up -d --no-build --no-deps --wait --wait-timeout 100 backend frontend
+            "${compose[@]}" exec -T proxy nginx -s reload
+        }
+        rollback() {
+            local status=$?
+            trap - EXIT
+            if (( status != 0 )); then
+                mv docker-compose.override.yml "$backup/failed-override.yml"
+                refresh || echo ROLLBACK-REQUIRES-CHECK >&2
+                echo ROLLED-BACK >&2
+            fi
+            exit "$status"
+        }
+        install -m 600 "$backup/override.yml" docker-compose.override.yml
+        trap rollback EXIT
+        refresh
+        sleep 2
+        curl -fsS --max-time 12 -H 'X-Forwarded-Proto: https' http://127.0.0.1:3200/api/health | grep -q '"ok"'
+        verify_pages http://127.0.0.1:3200
+        curl -fsS --max-time 12 -H 'X-Forwarded-Proto: https' http://127.0.0.1:3200/api/articles > "$scratch/articles.json"
+        grep -qF 'rudkhan-castle-day-trip' "$scratch/articles.json"
+        "${compose[@]}" ps
+        trap - EXIT
+        echo RELEASE-ACTIVE
+        ;;
+    *) exit 64 ;;
+esac
