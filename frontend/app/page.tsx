@@ -10,6 +10,13 @@ import {
   ConsultationBanner,
   FAQ,
 } from "@/components/home-sections";
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = {
+  title: "تورهای داخلی و طبیعت‌گردی ایران",
+  ...publicPageMetadata("/"),
+};
+
 export default function Home() {
   return (
     <>

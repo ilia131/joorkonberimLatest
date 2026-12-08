@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft } from "lucide-react";
@@ -5,7 +6,7 @@ import { type Destination } from "@/lib/data";
 import { catalogItem } from "@/lib/catalog-server";
 import { PageIntro } from "@/components/page-intro";
 import { ConsultationBanner } from "@/components/home-sections";
-export const metadata = { title: "مقصدهای دیدنی ایران" };
+export const metadata = { ...publicPageMetadata("/destinations"), title: "مقصدهای دیدنی ایران" };
 export default async function Destinations() {
   const destinations = await catalogItem<Destination[]>("/destinations") ?? [];
   return (

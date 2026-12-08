@@ -1,15 +1,18 @@
+import Link from "next/link";
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   MapPin,
   Clock3,
+  CalendarDays,
   UsersRound,
   Footprints,
   Check,
   X,
   Bus,
 } from "lucide-react";
-import { type Tour, fa, categories } from "@/lib/data";
+import { type Tour, fa, categories, dateLabel, money, pastDeparture } from "@/lib/data";
 import { PageIntro } from "@/components/page-intro";
 import { BookingForm } from "@/components/booking-form";
 import { ConsultationBanner } from "@/components/home-sections";
@@ -21,7 +24,12 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const t = await catalogItem<Tour>(`/tours/${encodeURIComponent(slug)}`);
-  return { title: t?.title || "سفر پیدا نشد" };
+  if (!t) return { title: "سفر پیدا نشد" };
+  return {
+    title: t.title,
+    description: t.subtitle || t.description,
+    ...publicPageMetadata(`/tours/${encodeURIComponent(t.id)}`),
+  };
 }
 export default async function TourDetail({
   params,
@@ -31,6 +39,7 @@ export default async function TourDetail({
   const { slug } = await params;
   const t = await catalogItem<Tour>(`/tours/${encodeURIComponent(slug)}`);
   if (!t) notFound();
+  const departed = pastDeparture(t.date);
   return (
     <>
       <div className="container">
@@ -39,6 +48,14 @@ export default async function TourDetail({
           eyebrow={t.subtitle}
           items={[{ label: "سفرها", href: "/tours" }, { label: t.title }]}
         />
+        <div className="tour-summary">
+          <span><CalendarDays size={18} aria-hidden="true" /> {t.sample ? "تاریخ پیشنهادی" : "تاریخ حرکت"} {dateLabel(t.date)}</span>
+          <span>{t.sample ? "هزینهٔ نمونه، هر نفر" : "هزینهٔ هر نفر"} <strong>{money(t.price)}{t.price > 0 ? " تومان" : ""}</strong></span>
+          {(departed || t.capacity === 0) && <span>{departed ? "تاریخ حرکت گذشته است" : "ظرفیت تکمیل شده است"}</span>}
+          <Link className="button" href={departed || t.capacity === 0 ? "/tours" : "#booking"}>
+            {departed || t.capacity === 0 ? "مشاهدهٔ سفرهای دیگر" : "رفتن به بخش رزرو"}
+          </Link>
+        </div>
         <div className="detail-cover">
           <Image src={t.image} alt={t.title} fill priority sizes="90vw" />
           <span className="cover-label">
@@ -135,7 +152,7 @@ export default async function TourDetail({
               </p>
             </div>
           </div>
-          <BookingForm tour={t} />
+          <BookingForm tour={t} departed={departed} />
         </div>
       </div>
       <ConsultationBanner />
