@@ -3,7 +3,13 @@ import Link from "next/link";
 import { ArrowUpLeft } from "lucide-react";
 import { articles, fa } from "@/lib/data";
 import { PageIntro } from "@/components/page-intro";
-export const metadata = { title: "مجلهٔ سفر و ایران‌گردی" };
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = {
+  title: "مجلهٔ سفر و ایران‌گردی",
+  description: "راهنمای مقصدهای ایران، چک‌لیست سفرهای یک‌روزه و نکته‌های انتخاب تور گروهی.",
+  ...publicPageMetadata("/journal"),
+};
 export default function Journal() {
   return (
     <div className="container">
