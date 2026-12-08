@@ -114,7 +114,15 @@ export function TourCard({ tour, index = 0 }: { tour: Tour; index?: number }) {
 }
 export function FeaturedTours() {
   const [tours, setTours] = useState<Tour[]>([]);
-  useEffect(() => { api<Tour[]>("/tours").then(setTours).catch(() => setTours([])); }, []);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  useEffect(() => {
+    api<Tour[]>("/tours")
+      .then((items) => {
+        setTours(items);
+        setStatus("ready");
+      })
+      .catch(() => setStatus("error"));
+  }, []);
   const [category, setCategory] = useState("");
   const filtered = tours.filter(
     (t) => !category || t.categories.includes(category),
@@ -147,6 +155,16 @@ export function FeaturedTours() {
           </button>
         ))}
       </div>
+      {status === "loading" && <p role="status">در حال دریافت سفرها…</p>}
+      {status === "error" && (
+        <p role="status">فهرست سفرها فعلاً در دسترس نیست. <Link href="/contact">از مشاور سفر بپرسید</Link>.</p>
+      )}
+      {status === "ready" && filtered.length === 0 && (
+        <p role="status">
+          {category ? "در این دسته فعلاً سفری برای نمایش نداریم." : "فعلاً سفری برای نمایش نداریم."}{" "}
+          <Link href="/group-request">سفر دلخواهتان را پیشنهاد دهید</Link>.
+        </p>
+      )}
       <div className="editorial-tours">
         {filtered.slice(0, 6).map((t, i) => (
           <Reveal key={t.id}>
