@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Header, Footer } from "@/components/shell";
+import { siteUrl } from "@/lib/seo";
 import "./globals.css";
 const vazir = localFont({
   src: [
@@ -13,6 +14,7 @@ const vazir = localFont({
   variable: "--font-vazir",
 });
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "جور کن بریم | ایران، نزدیک‌تر از همیشه",
     template: "%s | جور کن بریم",
