@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +14,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return { title: (await catalogItem<Destination>(`/destinations/${encodeURIComponent(slug)}`))?.name || "مقصد" };
+  const destination = await catalogItem<Destination>(`/destinations/${encodeURIComponent(slug)}`);
+  if (!destination) return { title: "مقصد پیدا نشد" };
+  return {
+    title: destination.name,
+    description: destination.description,
+    ...publicPageMetadata(`/destinations/${encodeURIComponent(destination.id)}`),
+  };
 }
 export default async function DestinationDetail({
   params,

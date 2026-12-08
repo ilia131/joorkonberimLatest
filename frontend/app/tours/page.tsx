@@ -1,7 +1,8 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { PageIntro } from "@/components/page-intro";
 import { TourBrowser } from "@/components/tour-browser";
-export const metadata = { title: "سفرهای داخلی ایران" };
+export const metadata = { ...publicPageMetadata("/tours"), title: "سفرهای داخلی ایران" };
 export default function Tours() {
   return (
     <div className="container">
