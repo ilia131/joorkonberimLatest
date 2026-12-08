@@ -179,7 +179,7 @@ export function Footer() {
           </a>
         </div>
       </footer>
-      {settings?.whatsapp ? <a href={whatsappHref(settings.whatsapp)} className="floating-contact floating-whatsapp" target="_blank" rel="noopener noreferrer" aria-label={`گفت‌وگو در واتساپ با ${fa(settings.mobile || settings.whatsapp)}`} title={`واتساپ: ${settings.mobile}`}><WhatsAppIcon size={25}/><span>گفت‌وگو در واتساپ</span></a> : <Link href="/contact" className="floating-contact" aria-label="گفت‌وگو با مشاور سفر"><Headphones size={22}/><span>همراهت هستیم</span></Link>}
+      {settings?.whatsapp ? <a href={whatsappHref(settings.whatsapp)} className="floating-contact floating-whatsapp" target="_blank" rel="noopener noreferrer" aria-label={`گفت‌وگو در واتساپ با ${fa(settings.whatsapp)}`} title={`واتساپ: ${fa(settings.whatsapp)}`}><WhatsAppIcon size={25}/><span>گفت‌وگو در واتساپ</span></a> : <Link href="/contact" className="floating-contact" aria-label="گفت‌وگو با مشاور سفر"><Headphones size={22}/><span>همراهت هستیم</span></Link>}
     </>
   );
 }
