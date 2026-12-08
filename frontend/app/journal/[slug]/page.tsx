@@ -5,6 +5,8 @@ import { Clock3, ArrowLeft } from "lucide-react";
 import { articles, fa } from "@/lib/data";
 import { PageIntro } from "@/components/page-intro";
 import { ConsultationBanner } from "@/components/home-sections";
+import { publicPageMetadata } from "@/lib/seo";
+
 export function generateStaticParams() {
   return articles.map((a) => ({ slug: a.id }));
 }
@@ -14,7 +16,14 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return { title: articles.find((a) => a.id === slug)?.title || "مجلهٔ سفر" };
+  const article = articles.find((entry) => entry.id === slug);
+  if (!article) return { title: "مجلهٔ سفر" };
+
+  return {
+    title: article.title,
+    description: article.excerpt,
+    ...publicPageMetadata(`/journal/${article.id}`),
+  };
 }
 export default async function Article({
   params,
