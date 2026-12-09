@@ -11,6 +11,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 from rest_framework import generics, serializers
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.exceptions import NotFound, ValidationError
@@ -35,7 +36,9 @@ def legacy_catalog(request, kind, slug=None):
         if slug:
             return Response(legacy_tour(get_object_or_404(rows, slug=slug)))
         params = request.query_params
-        rows = rows.annotate(effective_price=Coalesce("discounted_price", "original_price"))
+        rows = rows.filter(start_date__gte=timezone.localdate()).annotate(
+            effective_price=Coalesce("discounted_price", "original_price")
+        )
         filters = params.copy()
         if "travelers" in params:
             filters["passengers"] = params["travelers"]
@@ -180,7 +183,6 @@ class Banners(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        from django.utils import timezone
 
         now = timezone.now()
         return BannerSerializer.Meta.model.objects.filter(is_active=True).filter(
