@@ -6,7 +6,7 @@ mode=${1:?Choose build, check or apply}
 source_dir=${2:?Provide the checked-out release path}
 live_dir=${3:-}
 revision=$(git -C "$source_dir" rev-parse HEAD)
-test "$revision" = 3a7e92f71b455400310ed77c08488e7fcacd21cb
+test "$revision" = f90278a9e39015bc2f169f3f55e95795618ad269
 test -z "$(git -C "$source_dir" status --porcelain)"
 tag=${revision:0:7}
 scratch=/var/tmp/joorkon-release-$tag
@@ -59,7 +59,7 @@ CMD ["node", "/release/frontend/server.js"]
 EOF
         test "$(docker exec "$project-backend-1" sha256sum /app/catalog.json | cut -d ' ' -f1)" = 8ac015e8ac29c48b02904026f341e01c0e48ec46602203de6ada21f8a1e446c2
         old_backend=$(docker inspect "$project-backend-1" --format '{{.Config.Image}}')
-        printf 'FROM %s\nCOPY --chown=django:django catalog.json /app/catalog.json\n' "$old_backend" |
+        printf 'FROM %s\nCOPY --chown=django:django apps/content/api.py /app/apps/content/api.py\n' "$old_backend" |
             docker build --label "org.opencontainers.image.revision=$revision" -t "$backend" -f - "$source_dir/backend"
         echo RELEASE-IMAGES-READY
         ;;
@@ -78,7 +78,7 @@ EOF
     apply)
         test -f "$scratch/candidate-passed"
         cd "${live_dir:?Provide the existing Compose directory}"
-        test ! -e docker-compose.override.yml
+        test -f docker-compose.override.yml
         docker image inspect "$frontend" "$backend" >/dev/null
         backup=$(mktemp -d "$scratch/backup.XXXXXXXX")
         "${compose[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$backup/database.dump"
@@ -86,7 +86,20 @@ EOF
         "${compose[@]}" exec -T db pg_restore --list < "$backup/database.dump" > "$backup/database.list"
         "${compose[@]}" exec -T backend tar -C /app -czf - media private-media > "$backup/media.tar.gz"
         tar -tzf "$backup/media.tar.gz" > "$backup/media.list"
-        printf 'services:\n  frontend:\n    image: %s\n  backend:\n    image: %s\n' "$frontend" "$backend" > "$backup/override.yml"
+        cp -p docker-compose.override.yml "$backup/previous.yml"
+        effective=$("${compose[@]}" config --hash)
+        for service in backend frontend; do
+            id=$("${compose[@]}" ps -q "$service")
+            live_hash=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.config-hash" }}' "$id")
+            expected=$(awk -v svc="$service" '$1 == svc {print $2}' <<< "$effective")
+            if [[ "$live_hash" != "$expected" ]]; then
+                echo "Effective configuration differs for $service. Review required." >&2
+                exit 1
+            fi
+            test "$(docker inspect -f '{{.Config.Image}}' "$id")" = "joorkonberim-$service:3a7e92f"
+        done
+        echo EFFECTIVE-CONFIG-MATCHES
+        sed 's/:3a7e92f/:f90278a/g' docker-compose.override.yml > "$backup/override.yml"
         "${compose[@]}" -f docker-compose.yml -f "$backup/override.yml" config --quiet
         refresh() {
             "${compose[@]}" up -d --no-build --no-deps --wait --wait-timeout 100 backend frontend
@@ -96,7 +109,7 @@ EOF
             local status=$?
             trap - EXIT
             if (( status != 0 )); then
-                mv docker-compose.override.yml "$backup/failed-override.yml"
+                cp -p "$backup/previous.yml" docker-compose.override.yml
                 refresh || echo ROLLBACK-REQUIRES-CHECK >&2
                 echo ROLLED-BACK >&2
             fi
