@@ -4021,3 +4021,124 @@ body{font-size:16px;font-weight:500}h1,h2{font-weight:500!important}h3,h4,strong
     width: 100%;
   }
 }
+
+/* Deep teal navigation, cool surfaces, and visible trip actions. */
+:root {
+  --forest: #07524f;
+  --green: #08655f;
+  --ink: #172f36;
+  --muted: #50676d;
+  --line: #d3e3e3;
+  --pale: #eff7f6;
+  --mint: #d9f2ed;
+}
+
+body {
+  background: #f4f9f9;
+}
+
+.header,
+.header .mobile-menu,
+.header .mobile-nav {
+  background: #edf7f6;
+  border-color: #c2dcd9;
+}
+
+.header .consult-nav,
+.search-button {
+  background: #07524f;
+  border-color: #07524f;
+  color: white;
+}
+
+.hero-cta .button {
+  background: #dbfbf3;
+  border-color: #dbfbf3;
+  color: #073f3e;
+  font-weight: 700;
+}
+
+.season-ribbon {
+  border-color: #7caeaa;
+}
+
+.season-ribbon .button {
+  background: #e2f7f3;
+  border-color: #e2f7f3;
+  color: #123f42;
+}
+
+.featured-section {
+  background: #123c49;
+  border-color: #31626b;
+}
+
+.tour-results .tour-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+  border-color: #c9dfde;
+  border-radius: 18px;
+}
+
+.tour-card .tour-meta {
+  font-size: 0.8125rem;
+}
+
+.featured-section .tour-card .tour-meta,
+.featured-section .tour-card .tour-subtitle {
+  font-size: 0.8125rem;
+}
+
+.tour-card .tour-price {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.tour-card .tour-card-services {
+  margin-bottom: 12px;
+}
+
+.tour-card .tour-card-link {
+  justify-content: center;
+  border: 1px solid #07524f;
+  border-radius: 10px;
+  background: #07524f;
+  color: white;
+  padding-inline: 13px;
+  text-decoration: none;
+}
+
+.tour-card .tour-card-link:hover {
+  background: #063c3a;
+}
+
+.featured-section .tour-card .tour-card-link {
+  border-color: #d8f5ef;
+  background: #d8f5ef;
+  color: #093c40;
+}
+
+.featured-section .tour-card .tour-card-link:hover {
+  background: white;
+}
+
+.tour-card-link:focus-visible {
+  outline: 3px solid #31958e;
+  outline-offset: 3px;
+}
+
+.tour-summary {
+  background: #eaf6f5;
+  border: 1px solid #bfdcda;
+  border-radius: 16px;
+  padding: 16px 20px;
+  color: #173b42;
+}
+
+@media (max-width: 400px) {
+  .tour-card .tour-card-link {
+    width: 100%;
+  }
+}
