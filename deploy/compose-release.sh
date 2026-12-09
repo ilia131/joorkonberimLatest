@@ -32,7 +32,7 @@ verify_pages() {
 case "$mode" in
     build)
         mkdir -p "$scratch"
-        test ! -e "$scratch/release"
+        if [[ ! -f "$scratch/release/frontend/.next-deploy/BUILD_ID" ]]; then
         docker run --rm --name joorkon-builder-"$tag" --memory 400m --memory-swap 1400m --cpus 0.8 \
             -v "$source_dir:/source:ro" -v "$scratch:/out" -w /build/frontend \
             -e NODE_OPTIONS=--max-old-space-size=768 -e API_INTERNAL_URL=http://backend:8000 \
@@ -48,6 +48,7 @@ case "$mode" in
               cp -a .next-deploy/static /out/release/frontend/.next-deploy/
               cp -a public /out/release/frontend/
             '
+        fi
         docker build --label "org.opencontainers.image.revision=$revision" -t "$frontend" -f - "$scratch" <<'EOF'
 FROM node:24-alpine
 COPY --chown=node:node release /release
@@ -57,7 +58,7 @@ USER node
 EXPOSE 3000
 CMD ["node", "/release/frontend/server.js"]
 EOF
-        test "$(docker exec "$project-backend-1" sha256sum /app/catalog.json | cut -d ' ' -f1)" = 8ac015e8ac29c48b02904026f341e01c0e48ec46602203de6ada21f8a1e446c2
+        test "$(docker exec "$project-backend-1" sha256sum /app/catalog.json | cut -d ' ' -f1)" = "$(sha256sum "$source_dir/backend/catalog.json" | cut -d ' ' -f1)"
         old_backend=$(docker inspect "$project-backend-1" --format '{{.Config.Image}}')
         printf 'FROM %s\nCOPY --chown=django:django apps/content/api.py /app/apps/content/api.py\n' "$old_backend" |
             docker build --label "org.opencontainers.image.revision=$revision" -t "$backend" -f - "$source_dir/backend"
@@ -87,7 +88,7 @@ EOF
         "${compose[@]}" exec -T backend tar -C /app -czf - media private-media > "$backup/media.tar.gz"
         tar -tzf "$backup/media.tar.gz" > "$backup/media.list"
         cp -p docker-compose.override.yml "$backup/previous.yml"
-        effective=$("${compose[@]}" config --hash)
+        effective=$("${compose[@]}" config --hash=*)
         for service in backend frontend; do
             id=$("${compose[@]}" ps -q "$service")
             live_hash=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.config-hash" }}' "$id")
