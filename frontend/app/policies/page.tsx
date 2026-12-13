@@ -1,6 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 import { PageIntro } from "@/components/page-intro";
-export const metadata = { ...publicPageMetadata("/policies"), title: "شرایط ثبت درخواست و حریم خصوصی" };
+export const metadata = { ...publicPageMetadata("/policies"),
+  description: "پیش از ثبت درخواست سفر، شرایط استفاده از جور کن بریم، نحوه ثبت اطلاعات مسافران و سیاست حریم خصوصی را بخوانید.",
+  title: "شرایط ثبت درخواست و حریم خصوصی" };
 export default function Policies() {
   return (
     <div className="container policies">

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ArrowLeft, Leaf, Compass, HeartHandshake } from "lucide-react";
 import { PageIntro } from "@/components/page-intro";
 import { ConsultationBanner } from "@/components/home-sections";
-export const metadata = { ...publicPageMetadata("/about"), title: "داستان جور کن بریم" };
+export const metadata = { ...publicPageMetadata("/about"),
+  description: "داستان شکل‌گیری جور کن بریم را بخوانید و با نگاه ما به سفرهای گروهی در ایران، از اولین پیشنهاد مقصد تا همراه شدن با همسفرها، آشنا شوید.",
+  title: "داستان جور کن بریم" };
 export default function About() {
   return (
     <>

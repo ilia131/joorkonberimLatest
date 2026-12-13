@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import { PageIntro } from "@/components/page-intro";
 import { ConsultationBanner } from "@/components/home-sections";
-export const metadata = { ...publicPageMetadata("/services"), title: "خدمات سفر، تور ویژه و پرداخت اقساطی" };
+export const metadata = { ...publicPageMetadata("/services"),
+  description: "برای تور اختصاصی و پرداخت مرحله‌ای در سفرهای منتخب، خدمات جور کن بریم را ببینید و درباره پیش‌پرداخت، تعداد اقساط و شرایط ضمانت مشاوره بگیرید.",
+  title: "خدمات سفر، تور ویژه و پرداخت اقساطی" };
 const services = [
   {
     icon: Compass,

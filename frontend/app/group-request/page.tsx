@@ -2,7 +2,9 @@ import { publicPageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { PageIntro } from "@/components/page-intro";
 import { GroupForm } from "@/components/group-form";
-export const metadata = { ...publicPageMetadata("/group-request"), title: "پیشنهاد تور و تشکیل گروه سفر" };
+export const metadata = { ...publicPageMetadata("/group-request"),
+  description: "برای جمع خودتان سفر پیشنهاد کنید یا به یک گروه تازه بپیوندید. مقصد، تاریخ و تعداد نفرات را ثبت کنید تا امکان برگزاری سفر بررسی شود.",
+  title: "پیشنهاد تور و تشکیل گروه سفر" };
 export default function GroupRequest() {
   return (
     <div className="container">

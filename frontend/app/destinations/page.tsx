@@ -6,7 +6,9 @@ import { type Destination } from "@/lib/data";
 import { catalogItem } from "@/lib/catalog-server";
 import { PageIntro } from "@/components/page-intro";
 import { ConsultationBanner } from "@/components/home-sections";
-export const metadata = { ...publicPageMetadata("/destinations"), title: "مقصدهای دیدنی ایران" };
+export const metadata = { ...publicPageMetadata("/destinations"),
+  description: "از خانه‌های تاریخی کاشان و کوچه‌های یزد تا سواحل قشم و هرمز، مقصدهای سفر در ایران را بشناسید و برای برنامه‌ریزی سفر سراغ راهنمای هر مقصد بروید.",
+  title: "مقصدهای دیدنی ایران" };
 export default async function Destinations() {
   const destinations = await catalogItem<Destination[]>("/destinations") ?? [];
   return (
