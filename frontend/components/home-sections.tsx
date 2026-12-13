@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "./photo";
 import Link from "next/link";
 import {
   ArrowUpLeft,

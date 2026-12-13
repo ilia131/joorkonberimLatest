@@ -4,6 +4,7 @@ import path from "node:path";
 const backend = process.env.API_INTERNAL_URL || (process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:8000");
 if (!backend) throw new Error("Set API_INTERNAL_URL before building Next.js.");
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_COMPACT_IMAGES: process.env.DEPLOY_STANDALONE === "1" ? "1" : "0" },
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
   allowedDevOrigins: ["127.0.0.1"],

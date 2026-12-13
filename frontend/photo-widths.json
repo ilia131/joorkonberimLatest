@@ -1,0 +1,74 @@
+{
+  "/images/desert.webp": [
+    480,
+    800,
+    1200,
+    1350
+  ],
+  "/images/forest.webp": [
+    480,
+    800,
+    1200,
+    1800
+  ],
+  "/images/hormuz.webp": [
+    480,
+    800,
+    900
+  ],
+  "/images/iran-train.webp": [
+    480,
+    800,
+    1280
+  ],
+  "/images/isfahan.webp": [
+    480,
+    800,
+    1200,
+    1800
+  ],
+  "/images/qeshm.webp": [
+    480,
+    800,
+    1200,
+    1800
+  ],
+  "/images/road.webp": [
+    480,
+    800,
+    1024
+  ],
+  "/images/sea.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/images/shiraz.webp": [
+    480,
+    800,
+    1280
+  ],
+  "/images/tabriz.webp": [
+    480,
+    800
+  ],
+  "/images/waterfall.webp": [
+    480,
+    800,
+    1200,
+    1400
+  ],
+  "/images/yazd-sun.webp": [
+    480,
+    800,
+    1200,
+    1800
+  ],
+  "/images/yazd.webp": [
+    480,
+    800,
+    1200,
+    1800
+  ]
+}

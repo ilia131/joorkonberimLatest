@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "./photo";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
