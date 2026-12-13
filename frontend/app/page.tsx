@@ -16,6 +16,7 @@ import {
 import { publicPageMetadata, shareMetadata } from "@/lib/seo";
 
 export const metadata = {
+  verification: { google: "3asX7HsIM1IeeTuhYvhj7wYkqsVswc5zDUpLoiOT-O0" },
   title: "تورهای داخلی و طبیعت‌گردی ایران",
   ...publicPageMetadata("/"),
   ...shareMetadata("/", "تورهای داخلی و طبیعت‌گردی ایران", "برای سفر بعدی‌تان در ایران، مقصدها و برنامه‌های پیشنهادی جور کن بریم را ببینید. تاریخ، تعداد همسفران و بودجه‌تان را بگویید تا برای انتخاب تور مشاوره بگیرید."),
