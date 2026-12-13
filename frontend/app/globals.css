@@ -4146,3 +4146,18 @@ body {
     width: 100%;
   }
 }
+
+.hero-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.hero-advice{color:inherit;display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:5px}
+.tour-jumps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.tour-jumps a{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #aacfc9;border-radius:24px;padding:7px 16px;min-height:44px;color:#12524e;font-size:14px;background:white}
+.tour-jumps a:hover,.tour-jumps a:focus-visible{background:#e1f4f0}
+#trip-plan,#trip-costs,#trip-prep{scroll-margin-top:112px}
+.tour-help{max-width:840px;margin:40px auto 64px;color:#143f42}
+.tour-help h2{font-size:clamp(19px,3vw,25px);margin-bottom:16px}
+.tour-help details{border-bottom:1px solid #c7dfdc}
+.tour-help summary{padding:16px 4px;cursor:pointer;font-weight:600;line-height:1.9}
+.tour-help p,.booking-panel .sample-guidance{line-height:2;font-size:15px;margin:0 0 16px}
+.tour-help a,.booking-panel .sample-guidance a{color:#095d56;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.tour-jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tour-jumps a{padding:6px;font-size:13px}.hero-advice{font-size:13px}}
+@media(max-width:380px){.journal-section .journal-grid{margin-inline:-15px;padding-inline:15px}}

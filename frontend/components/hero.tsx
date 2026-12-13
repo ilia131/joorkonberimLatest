@@ -216,8 +216,9 @@ export function Hero() {
           </p>
           <div className="hero-cta">
             <Link href="/tours" className="button">
-              سفر بعدی‌ات رو پیدا کن <ArrowLeft size={19} />
+              دیدن تورها و قیمت‌ها <ArrowLeft size={19} />
             </Link>
+            <Link className="hero-advice" href="/contact">مشاوره سفر</Link>
           </div>
           <div className="hero-community">
             <TravelerCommunity />

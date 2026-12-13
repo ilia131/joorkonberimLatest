@@ -53,9 +53,15 @@ export default async function TourDetail({
           <span>{t.sample ? "هزینهٔ نمونه، هر نفر" : "هزینهٔ هر نفر"} <strong>{money(t.price)}{t.price > 0 ? " تومان" : ""}</strong></span>
           {(departed || t.capacity === 0) && <span>{departed ? "تاریخ حرکت گذشته است" : "ظرفیت تکمیل شده است"}</span>}
           <Link className="button" href={departed || t.capacity === 0 ? "/tours" : "#booking"}>
-            {departed || t.capacity === 0 ? "مشاهدهٔ سفرهای دیگر" : "رفتن به بخش رزرو"}
+            {departed || t.capacity === 0 ? "مشاهدهٔ سفرهای دیگر" : t.sample ? "بررسی شرایط رزرو" : "رفتن به بخش رزرو"}
           </Link>
         </div>
+        <nav className="tour-jumps" aria-label="راهنمای صفحه تور">
+          {t.itinerary.length > 0 && <a href="#trip-plan">برنامه سفر</a>}
+          {(t.includes.length > 0 || t.excludes.length > 0) && <a href="#trip-costs">خدمات و هزینه‌ها</a>}
+          <a href="#trip-prep">قبل از حرکت</a>
+          <Link href="/contact">مشاوره سفر</Link>
+        </nav>
         <div className="detail-cover">
           <Image src={t.image} alt={t.title} fill priority sizes="90vw" />
           <span className="cover-label">
@@ -108,7 +114,7 @@ export default async function TourDetail({
               اقامتگاه، وسیلهٔ سفر و جزئیات خدمات پس از بررسی درخواست، پیش از
               رزرو قطعی به شما اعلام می‌شود.
             </div>}
-            <div className="itinerary">
+            <div className="itinerary" id="trip-plan" tabIndex={-1}>
               <h2>روزهایی که پیش رو داریم</h2>
               {t.itinerary.map((step) => (
                 <div key={step.day} className="itinerary-step">
@@ -118,7 +124,7 @@ export default async function TourDetail({
                 </div>
               ))}
             </div>
-            <div className="services-lists">
+            <div className="services-lists" id="trip-costs" tabIndex={-1}>
               <div>
                 <h3>همراهِ این سفر</h3>
                 <ul>
@@ -142,7 +148,7 @@ export default async function TourDetail({
                 </ul>
               </div>
             </div>
-            <div className="itinerary">
+            <div className="itinerary" id="trip-prep" tabIndex={-1}>
               <h2>قبل از حرکت بدانیم</h2>
               <p>
                 کفش مناسب، مدرک شناسایی، بطری آب و داروهای شخصی همراه داشته

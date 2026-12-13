@@ -9,7 +9,7 @@ import {
   Heart,
   Check,
 } from "lucide-react";
-import { Tour, fa, money, dateLabel, categories } from "@/lib/data";
+import { Tour, fa, money, dateLabel, pastDeparture, categories } from "@/lib/data";
 import { api, APIError, type Page } from "@/lib/api";
 import { Reveal } from "./reveal";
 export function TourCard({ tour, index = 0 }: { tour: Tour; index?: number }) {
@@ -17,6 +17,7 @@ export function TourCard({ tour, index = 0 }: { tour: Tour; index?: number }) {
   const [guestSaved, setGuestSaved] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const action = !tour.capacity || pastDeparture(tour.date) ? "مشاهده جزئیات" : tour.sample ? "برنامه پیشنهادی" : "جزئیات و رزرو";
   const tourPath = `/tours/${tour.id}`;
   const saved = Boolean(favoriteId) || guestSaved;
   useEffect(() => {
@@ -107,9 +108,9 @@ export function TourCard({ tour, index = 0 }: { tour: Tour; index?: number }) {
         <Link
           href={tourPath}
           className="tour-card-link"
-          aria-label={`جزئیات و رزرو ${tour.title}`}
+          aria-label={`${action} ${tour.title}`}
         >
-          جزئیات و رزرو
+          {action}
         </Link>
       </div>
     </article>
@@ -176,8 +177,7 @@ export function FeaturedTours() {
         ))}
       </div>
       {filtered.some((tour) => tour.sample) && <p className="sample-note">
-        برنامه‌ها و قیمت‌ها نمونه‌اند؛ زمان و شرایط نهایی پیش از رزرو هماهنگ
-        می‌شود.
+        در تورهای دارای قیمت نمونه، تاریخ حرکت و هزینه نهایی را پیش از پرداخت با مشاور بررسی کنید.
       </p>}
     </section>
   );

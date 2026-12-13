@@ -48,8 +48,10 @@ export function BookingForm({ tour, departed }: { tour: Tour; departed: boolean 
       }
     } catch (err) { setErrors(reservationError(err)); } finally { submitting.current = false; setBusy(false); }
   }
-  return <aside className="booking-panel" id="booking">
-    <h2>ثبت مشخصات و پرداخت سفر</h2>
+  return <aside className="booking-panel" id="booking" tabIndex={-1} aria-labelledby="booking-title">
+    <h2 id="booking-title">{departed || !tour.capacity ? "وضعیت سفر" : "ثبت مشخصات و پرداخت سفر"}</h2>
+    {tour.sample && !departed && !!tour.capacity && !reservation && !saved &&
+      <p className="sample-guidance">هزینه و تاریخ این برنامه پیشنهادی است. پیش از پرداخت، <Link href="/contact">جزئیات را با مشاور تأیید کنید</Link>.</p>}
     {!!errors.length && <div role="alert">{errors.map((message, index) => <p key={index}>{message}</p>)}</div>}
     {saved ? <p role="status">{reservation?.total_price ? "رسید شما برای بررسی ارسال شد." : "درخواست شما برای بررسی ارسال شد."} <Link href="/account">مشاهده وضعیت رزرو</Link></p>
       : reservation ? (bank || !reservation.total_price ? <ReceiptForm reservation={reservation} bank={bank} onSent={() => setSaved(true)} /> : <p>کد رزرو <bdi>{reservation.reservation_code}</bdi>{" "}<Link href="/account">پیگیری رزرو در حساب کاربری</Link></p>)

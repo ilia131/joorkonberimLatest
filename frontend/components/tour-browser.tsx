@@ -177,8 +177,7 @@ export function TourBrowser() {
         {catalog?.previous && <button className="button outline" onClick={() => update("page", String(page - 1))}>صفحه قبل</button>}
         {catalog?.next && <button className="button outline" onClick={() => update("page", String(page + 1))}>صفحه بعد</button>}
         {results.some((tour) => tour.sample) && <p className="sample-note">
-          برنامه‌ها و قیمت‌های فعلی نمونه‌اند. جزئیات و ظرفیت پیش از رزرو نهایی
-          تأیید می‌شوند.
+          در تورهای دارای قیمت نمونه، تاریخ حرکت و هزینه نهایی را پیش از پرداخت با مشاور بررسی کنید.
         </p>}
       </div>
     </div>
