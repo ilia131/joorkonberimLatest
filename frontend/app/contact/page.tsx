@@ -1,8 +1,9 @@
-import { publicPageMetadata } from "@/lib/seo";
+import { publicPageMetadata, shareMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { PageIntro } from "@/components/page-intro";
 import { ContactForm, ContactDetails } from "@/components/contact-form";
 export const metadata = { ...publicPageMetadata("/contact"),
+  ...shareMetadata("/contact", "مشاورهٔ رایگان و تماس با ما", "برای مشاوره رایگان سفر، مقصد، تاریخ و بودجه‌تان را در فرم بنویسید یا در واتساپ با جور کن بریم گفت‌وگو کنید. ثبت درخواست تعهدی برای خرید ندارد."),
   description: "برای مشاوره رایگان سفر، مقصد، تاریخ و بودجه‌تان را در فرم بنویسید یا در واتساپ با جور کن بریم گفت‌وگو کنید. ثبت درخواست تعهدی برای خرید ندارد.",
   title: "مشاورهٔ رایگان و تماس با ما" };
 export default function Contact() {

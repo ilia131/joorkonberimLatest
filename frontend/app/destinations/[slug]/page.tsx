@@ -1,6 +1,6 @@
 import { guideFor } from "@/lib/trip-guides";
 import styles from "./guide.module.css";
-import { publicPageMetadata } from "@/lib/seo";
+import { publicPageMetadata, shareMetadata } from "@/lib/seo";
 import Image from "@/components/photo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,6 +23,7 @@ export async function generateMetadata({
     title: guide ? `راهنمای سفر به ${destination.name} | ${guide.title}` : destination.name,
     description: guide ? `برای سفر به ${destination.name} چقدر وقت بگذاریم؟ برنامه پیشنهادی در ${guide.duration}، ${guide.title}، نکات رفت‌وآمد و راه‌های درخواست سفر را ببینید.` : destination.description,
     ...publicPageMetadata(`/destinations/${encodeURIComponent(destination.id)}`),
+  ...shareMetadata(`/destinations/${encodeURIComponent(destination.id)}`,  guide ? `راهنمای سفر به ${destination.name} | ${guide.title}` : destination.name, guide ? `برای سفر به ${destination.name} چقدر وقت بگذاریم؟ برنامه پیشنهادی در ${guide.duration}، ${guide.title}، نکات رفت‌وآمد و راه‌های درخواست سفر را ببینید.` : destination.description, destination.image),
   };
 }
 export default async function DestinationDetail({

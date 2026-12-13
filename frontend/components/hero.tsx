@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Image from "./photo";
 import { useRouter } from "next/navigation";
@@ -178,7 +178,19 @@ export function Hero() {
     ...banner, region: banner.description,
     link: /^\/(?![\/\\])/.test(banner.link) || banner.link.startsWith("https://") ? banner.link : "",
   })), ...defaultSlides];
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
+  const photo = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = photo.current;
+    if (!node) return;
+    let onScreen = true;
+    const update = () => setVisible(onScreen && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; update(); });
+    observer.observe(node);
+    document.addEventListener("visibilitychange", update);
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", update); };
+  }, []);
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const q = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -188,10 +200,10 @@ export function Hero() {
     return () => q.removeEventListener("change", change);
   }, []);
   useEffect(() => {
-    if (paused || reduced) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 3000);
+    if (paused || reduced || !visible) return;
+    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 6500);
     return () => clearInterval(t);
-  }, [paused, reduced, slides.length]);
+  }, [paused, reduced, visible, slides.length]);
   const slide = slides[index];
   return (
     <section className="hero-section">
@@ -226,13 +238,15 @@ export function Hero() {
         </div>
       </div>
         <div className="hero-art">
-          <div className="hero-photo">
+          <div className="hero-photo" ref={photo}>
             <div className="transport-tabs" aria-label="تصاویر شیوه‌های سفر">
               {[
                 { label: "قطار", icon: TrainFront, slide: 0 },
                 { label: "اتوبوس", icon: BusFront, slide: 3 },
                 { label: "هواپیما", icon: Plane, slide: 5 },
-              ].map(({label, icon: Icon, slide: target}) => <button key={label} onClick={()=>setIndex(banners.length + target)} aria-pressed={index===banners.length + target}><Icon size={15}/>{label}</button>)}
+              ].map(({label, icon: Icon, slide: target}) => <button key={label} onClick={()=>{setPaused(true);setIndex(banners.length + target)}} aria-pressed={index===banners.length + target}><Icon size={15}/>{label}</button>)}
+              {reduced ? <button aria-label="تصویر بعدی" onClick={()=>setIndex(i=>(i+1)%slides.length)}><ChevronLeft size={16}/></button> :
+              <button aria-label={paused ? "پخش تصاویر" : "توقف تصاویر"} onClick={()=>setPaused(!paused)}>{paused ? <Play size={16}/> : <Pause size={16}/>}</button>}
             </div>
             <div className={`slide direction-${index % 4}`} key={index}>
               <Image
@@ -254,7 +268,7 @@ export function Hero() {
                 <small>{slide.region}</small>
               </div>
             </div>
-            <button className="slider-motion-toggle" onClick={()=>setPaused(!paused)}>{paused ? "پخش تصاویر" : "توقف تصاویر"}</button>
+
           </div>
         </div>
       <div className="search-container container">

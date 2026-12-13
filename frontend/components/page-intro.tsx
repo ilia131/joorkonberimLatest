@@ -1,3 +1,5 @@
+import { Schema } from "./schema";
+import { siteUrl } from "@/lib/seo";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 export function Breadcrumb({
@@ -7,6 +9,13 @@ export function Breadcrumb({
 }) {
   return (
     <nav className="breadcrumb" aria-label="مسیر صفحه">
+      {items.length > 0 && <Schema data={{
+        "@type": "BreadcrumbList",
+        itemListElement: [{label: "خانه", href: "/"}, ...items].map((item, index) => ({
+          "@type":"ListItem", position:index + 1, name:item.label,
+          ...(item.href ? {item: new URL(item.href, siteUrl).href} : {})
+        }))
+      }} />}
       <Link href="/">خانه</Link>
       {items.map((it, i) => (
         <span

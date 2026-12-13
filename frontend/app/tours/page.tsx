@@ -1,4 +1,4 @@
-import { publicPageMetadata } from "@/lib/seo";
+import { publicPageMetadata, shareMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageIntro } from "@/components/page-intro";
@@ -8,6 +8,7 @@ const toursDescription =
 
 export const metadata = {
   ...publicPageMetadata("/tours"),
+  ...shareMetadata("/tours", "تورهای داخلی ایران | تاریخ حرکت، قیمت و رزرو", toursDescription),
   title: "تورهای داخلی ایران | تاریخ حرکت، قیمت و رزرو",
   description: toursDescription,
 };

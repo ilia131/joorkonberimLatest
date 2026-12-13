@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { publicPageMetadata } from "@/lib/seo";
+import { publicPageMetadata, shareMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
@@ -29,6 +29,7 @@ export async function generateMetadata({
     title: t.title,
     description: t.subtitle || t.description,
     ...publicPageMetadata(`/tours/${encodeURIComponent(t.id)}`),
+  ...shareMetadata(`/tours/${encodeURIComponent(t.id)}`,  t.title, t.subtitle || t.description, t.image),
   };
 }
 export default async function TourDetail({

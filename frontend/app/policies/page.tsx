@@ -1,6 +1,7 @@
-import { publicPageMetadata } from "@/lib/seo";
+import { publicPageMetadata, shareMetadata } from "@/lib/seo";
 import { PageIntro } from "@/components/page-intro";
 export const metadata = { ...publicPageMetadata("/policies"),
+  ...shareMetadata("/policies", "شرایط ثبت درخواست و حریم خصوصی", "پیش از ثبت درخواست سفر، شرایط استفاده از جور کن بریم، نحوه ثبت اطلاعات مسافران و سیاست حریم خصوصی را بخوانید."),
   description: "پیش از ثبت درخواست سفر، شرایط استفاده از جور کن بریم، نحوه ثبت اطلاعات مسافران و سیاست حریم خصوصی را بخوانید.",
   title: "شرایط ثبت درخواست و حریم خصوصی" };
 export default function Policies() {
