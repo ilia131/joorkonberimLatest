@@ -99,14 +99,17 @@ def test_proxy_rate_limits_do_not_block_other_travelers(client):
     p['phone'] = '09351234567'
     assert client.post('/api/consultations', json=p).status_code == 201
 
-def test_consultation_builds_prefilled_whatsapp_request(client):
+def test_consultation_builds_prefilled_whatsapp_request(client, monkeypatch, tmp_path):
+    from backend import main
+    (tmp_path / "settings.json").write_text('{"whatsapp":"980000000000"}')
+    monkeypatch.setattr(main, "ROOT", tmp_path)
     from urllib.parse import urlparse, parse_qs
     r = client.post('/api/consultations', json={'name':'علی رضایی','phone':'۰۹۱۲۱۲۳۴۵۶۷','message':'مشاوره سفر یزد'})
     assert r.status_code == 201
     result = r.json()
     link = urlparse(result.get('whatsapp_url', ''))
     assert link.netloc == 'wa.me'
-    assert link.path == '/989121301422'
+    assert link.path == '/980000000000'
     text = parse_qs(link.query)['text'][0]
     assert 'علی رضایی' in text and '09121234567' in text
     assert 'مشاوره سفر یزد' in text and result['reference'] in text
