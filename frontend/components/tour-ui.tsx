@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
-  ArrowUpLeft,
   MapPin,
   Clock3,
   Heart,
@@ -18,6 +17,7 @@ export function TourCard({ tour, index = 0 }: { tour: Tour; index?: number }) {
   const [guestSaved, setGuestSaved] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const tourPath = `/tours/${tour.id}`;
   const saved = Boolean(favoriteId) || guestSaved;
   useEffect(() => {
     api<Page<{id: number}>>(`/v1/dashboard/favorites/?tour__slug=${encodeURIComponent(tour.id)}`)
@@ -51,7 +51,7 @@ export function TourCard({ tour, index = 0 }: { tour: Tour; index?: number }) {
   return (
     <article className={`tour-card tour-position-${index % 3}`}>
       <div className="tour-photo">
-        <Link href={`/tours/${tour.id}`} tabIndex={-1} aria-hidden="true">
+        <Link href={tourPath} tabIndex={-1} aria-hidden="true">
           <Image
             src={tour.image}
             alt={tour.title}
@@ -89,24 +89,27 @@ export function TourCard({ tour, index = 0 }: { tour: Tour; index?: number }) {
         <span>
           {fa(tour.days)} روز و {fa(tour.nights)} شب
         </span>
-        <span>{dateLabel(tour.date)}</span>
+        <span>{tour.sample ? "تاریخ پیشنهادی" : "حرکت"} {dateLabel(tour.date)}</span>
       </div>
       <h3>
-        <Link href={`/tours/${tour.id}`}>{tour.title}</Link>
+        <Link href={tourPath}>{tour.title}</Link>
       </h3>
       <p className="tour-subtitle">{tour.subtitle}</p>
+      {tour.includes.length > 0 && (
+        <p className="tour-card-services">خدمات سفر: {tour.includes.slice(0, 2).join("، ")}</p>
+      )}
       <div className="tour-price">
         <span>
-          <small>هزینهٔ نمونه، هر نفر</small>
+          <small>{tour.sample ? "هزینهٔ نمونه، هر نفر" : "هزینهٔ هر نفر"}</small>
           <strong>{money(tour.price)}</strong>
           {tour.price > 0 && <span className="currency"> تومان</span>}
         </span>
         <Link
-          href={`/tours/${tour.id}`}
-          className="circle-arrow"
-          aria-label={`جزئیات ${tour.title}`}
+          href={tourPath}
+          className="tour-card-link"
+          aria-label={`جزئیات و رزرو ${tour.title}`}
         >
-          <ArrowUpLeft size={20} />
+          جزئیات و رزرو
         </Link>
       </div>
     </article>
@@ -114,7 +117,15 @@ export function TourCard({ tour, index = 0 }: { tour: Tour; index?: number }) {
 }
 export function FeaturedTours() {
   const [tours, setTours] = useState<Tour[]>([]);
-  useEffect(() => { api<Tour[]>("/tours").then(setTours).catch(() => setTours([])); }, []);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  useEffect(() => {
+    api<Tour[]>("/tours")
+      .then((items) => {
+        setTours(items);
+        setStatus("ready");
+      })
+      .catch(() => setStatus("error"));
+  }, []);
   const [category, setCategory] = useState("");
   const filtered = tours.filter(
     (t) => !category || t.categories.includes(category),
@@ -147,6 +158,16 @@ export function FeaturedTours() {
           </button>
         ))}
       </div>
+      {status === "loading" && <p role="status">در حال دریافت سفرها…</p>}
+      {status === "error" && (
+        <p role="status">فهرست سفرها فعلاً در دسترس نیست. <Link href="/contact">از مشاور سفر بپرسید</Link>.</p>
+      )}
+      {status === "ready" && filtered.length === 0 && (
+        <p role="status">
+          {category ? "در این دسته فعلاً سفری برای نمایش نداریم." : "فعلاً سفری برای نمایش نداریم."}{" "}
+          <Link href="/group-request">سفر دلخواهتان را پیشنهاد دهید</Link>.
+        </p>
+      )}
       <div className="editorial-tours">
         {filtered.slice(0, 6).map((t, i) => (
           <Reveal key={t.id}>

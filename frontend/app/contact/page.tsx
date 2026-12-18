@@ -1,7 +1,8 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { PageIntro } from "@/components/page-intro";
 import { ContactForm, ContactDetails } from "@/components/contact-form";
-export const metadata = { title: "مشاورهٔ رایگان و تماس با ما" };
+export const metadata = { ...publicPageMetadata("/contact"), title: "مشاورهٔ رایگان و تماس با ما" };
 export default function Contact() {
   return (
     <div className="container">

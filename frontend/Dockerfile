@@ -13,6 +13,8 @@ COPY backend/catalog.json /app/backend/catalog.json
 CMD ["npm", "run", "dev"]
 
 FROM base AS production
+ARG NEXT_PUBLIC_SITE_INDEXING=0
+ENV NEXT_PUBLIC_SITE_INDEXING=$NEXT_PUBLIC_SITE_INDEXING
 RUN --mount=type=bind,source=.,target=/source,readonly \
     --mount=type=tmpfs,target=/app/frontend/node_modules,size=805306368 \
     --mount=type=tmpfs,target=/app/frontend/.next-deploy,size=536870912 \

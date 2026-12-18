@@ -6,7 +6,7 @@ import { reservationError } from "@/lib/reservation-error";
 import { en, fa, money, type Tour } from "@/lib/data";
 import { ReceiptForm, type Reservation, type Bank } from "./receipt-form";
 
-export function BookingForm({ tour }: { tour: Tour }) {
+export function BookingForm({ tour, departed }: { tour: Tour; departed: boolean }) {
   const [me, setMe] = useState<{phone_number: string} | null>();
   const [count, setCount] = useState(1);
   const [reservation, setReservation] = useState<Reservation>();
@@ -53,9 +53,10 @@ export function BookingForm({ tour }: { tour: Tour }) {
     {!!errors.length && <div role="alert">{errors.map((message, index) => <p key={index}>{message}</p>)}</div>}
     {saved ? <p role="status">{reservation?.total_price ? "رسید شما برای بررسی ارسال شد." : "درخواست شما برای بررسی ارسال شد."} <Link href="/account">مشاهده وضعیت رزرو</Link></p>
       : reservation ? (bank || !reservation.total_price ? <ReceiptForm reservation={reservation} bank={bank} onSent={() => setSaved(true)} /> : <p>کد رزرو <bdi>{reservation.reservation_code}</bdi>{" "}<Link href="/account">پیگیری رزرو در حساب کاربری</Link></p>)
+      : departed ? <p>تاریخ حرکت این سفر گذشته است. <Link href="/tours">سفر دیگری پیدا کنید</Link>.</p>
       : !tour.capacity ? <p>ظرفیت سفر تکمیل شده است.</p>
       : me === undefined ? <p>در حال بررسی حساب…</p>
-      : !me ? <Link className="button" href={`/account?next=/tours/${tour.id}%23booking`}>ورود یا ثبت‌نام برای رزرو</Link>
+      : !me ? <Link className="button" href={`/account?next=${encodeURIComponent(`/tours/${tour.id}#booking`)}`}>ورود یا ثبت‌نام برای رزرو</Link>
       : <form onSubmit={reserve} onInvalidCapture={(event) => {
         const input = event.target as HTMLInputElement;
         const label = input.labels?.[0]?.textContent || "اطلاعات لازم";

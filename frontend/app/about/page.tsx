@@ -1,9 +1,10 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Leaf, Compass, HeartHandshake } from "lucide-react";
 import { PageIntro } from "@/components/page-intro";
 import { ConsultationBanner } from "@/components/home-sections";
-export const metadata = { title: "داستان جور کن بریم" };
+export const metadata = { ...publicPageMetadata("/about"), title: "داستان جور کن بریم" };
 export default function About() {
   return (
     <>

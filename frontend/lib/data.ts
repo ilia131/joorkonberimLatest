@@ -24,3 +24,19 @@ export const dateLabel = (s: string) => {
   const [y, m, d] = s.split("/").map(Number);
   return `${fa(d)} ${["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"][m - 1]} ${fa(y)}`;
 };
+
+const tehranCalendar = new Intl.DateTimeFormat("en-GB-u-ca-persian-nu-latn", {
+  timeZone: "Asia/Tehran",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function pastDeparture(date: string) {
+  if (!/^\d{4}\/\d{2}\/\d{2}$/.test(date)) return false;
+  const parts = tehranCalendar.formatToParts();
+  const today = ["year", "month", "day"]
+    .map((field) => parts.find(({ type }) => type === field)?.value)
+    .join("/");
+  return date < today;
+}
